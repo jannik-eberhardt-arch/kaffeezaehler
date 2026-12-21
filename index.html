@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaffeezähler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>☕ Kaffeezähler</h1>
+    <p id="monat"></p>
+    <p id="uhrzeit"></p>
+</header>
+
+<section class="statistik">
+    <div class="stat-box">
+        <h3>☕ Kaffee gesamt</h3>
+        <p id="gesamtKaffee">0</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>💰 Gesamtkosten</h3>
+        <p id="gesamtKosten">0,00 €</p>
+    </div>
+
+    <div class="stat-box">
+        <h3>👑 Kaffeekönig</h3>
+        <p id="kaffeeKoenig">Noch keiner</p>
+    </div>
+</section>
+
+<main>
+    <h2>Wer trinkt einen Kaffee?</h2>
+    <div class="mitarbeiter-grid" id="mitarbeiterContainer"></div>
+</main>
+
+<section class="spruch-box">
+    <p id="kaffeeSpruch">☕ Zeit für einen Kaffee!</p>
+</section>
+
+<div id="animationContainer" aria-hidden="true"></div>
+
+<div id="spruchOverlay" class="spruch-overlay hidden">
+    <div class="spruch-popup">
+        <div id="popupTitel" class="popup-titel"></div>
+        <div id="popupIcon" class="spruch-icon">☕</div>
+        <div id="popupSpruch"></div>
+    </div>
+</div>
+
+<section class="rangliste">
+    <h2>🏆 Kaffeerangliste</h2>
+    <div id="podium"></div>
+    <div id="ranglisteContainer"></div>
+</section>
+
+<section class="archiv">
+    <h2>📅 Monatsarchiv</h2>
+    <div id="archivContainer"></div>
+</section>
+
+<footer>
+    <button id="adminButton">⚙️ Adminbereich</button>
+    <button id="exportButton">📊 CSV exportieren</button>
+</footer>
+
+<div id="adminModal" class="modal hidden">
+    <div class="modal-content">
+        <h2>⚙️ Administration</h2>
+
+        <label for="adminPin">Admin-PIN:</label>
+        <input
+            type="password"
+            id="adminPin"
+            placeholder="PIN eingeben"
+            inputmode="numeric"
+        >
+
+        <button id="loginButton">Anmelden</button>
+
+        <div id="adminFunktionen" class="hidden">
+            <h3>Verwaltung</h3>
+
+            <button id="resetButton">
+                🔄 Monat abschließen / zurücksetzen
+            </button>
+
+            <button id="backupButton">
+                💾 Datensicherung
+            </button>
+
+            <button id="restoreButton">
+                📂 Daten wiederherstellen
+            </button>
+
+            <input
+                type="file"
+                id="restoreFile"
+                accept=".json"
+                class="hidden"
+            >
+        </div>
+
+        <button id="closeAdmin">Schließen</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
