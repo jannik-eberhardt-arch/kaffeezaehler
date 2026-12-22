@@ -1,10 +1,9 @@
 // =====================================
-// KAFFEEZÄHLER OFFLINE-SERVICE-WORKER
+// KAFFEEZÄHLER SERVICE WORKER V3
 // =====================================
 
-const CACHE_NAME = "kaffeezaehler-v2";
+const CACHE_NAME = "kaffeezaehler-v3";
 
-// Wichtige Dateien für den Offline-Betrieb
 const APP_DATEIEN = [
     "./",
     "./index.html",
@@ -20,13 +19,9 @@ const APP_DATEIEN = [
 self.addEventListener("install", event => {
 
     event.waitUntil(
-
         caches.open(CACHE_NAME).then(cache => {
-
             return cache.addAll(APP_DATEIEN);
-
         })
-
     );
 
     self.skipWaiting();
@@ -39,27 +34,23 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
 
     event.waitUntil(
-
         caches.keys().then(namen => {
 
             return Promise.all(
-
                 namen
                     .filter(name =>
                         name.startsWith("kaffeezaehler-") &&
                         name !== CACHE_NAME
                     )
                     .map(name => caches.delete(name))
-
             );
 
         }).then(() => self.clients.claim())
-
     );
 });
 
 // =====================================
-// OFFLINE-BETRIEB
+// OFFLINE-FIRST
 // =====================================
 
 self.addEventListener("fetch", event => {
@@ -78,27 +69,26 @@ self.addEventListener("fetch", event => {
 
         caches.match(event.request).then(antwort => {
 
+            // Gespeicherte Datei verwenden
             if (antwort) {
                 return antwort;
             }
 
+            // Nur wenn nicht gespeichert: Internet
             return fetch(event.request).then(netAntwort => {
 
-                if (!netAntwort || !netAntwort.ok) {
-                    return netAntwort;
+                if (netAntwort.ok) {
+
+                    const kopie = netAntwort.clone();
+
+                    caches.open(CACHE_NAME).then(cache => {
+                        cache.put(event.request, kopie);
+                    });
                 }
 
-                const kopie = netAntwort.clone();
-
-                caches.open(CACHE_NAME).then(cache => {
-                    cache.put(event.request, kopie);
-                });
-
                 return netAntwort;
-
             });
 
         })
-
     );
 });
