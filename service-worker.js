@@ -2,48 +2,66 @@
 // KAFFEEZÄHLER OFFLINE-SERVICE-WORKER
 // =====================================
 
-const CACHE_NAME = "kaffeezaehler-v1";
+const CACHE_NAME = "kaffeezaehler-v2";
 
-const DATEIEN = [
+// Wichtige Dateien für den Offline-Betrieb
+const APP_DATEIEN = [
     "./",
     "./index.html",
     "./style.css",
     "./script.js",
-    "./manifest.json",
-    "./icon-192.png",
-    "./icon-512.png"
+    "./manifest.json"
 ];
 
-// Dateien für Offline-Betrieb speichern
+// =====================================
+// INSTALLATION
+// =====================================
+
 self.addEventListener("install", event => {
 
     event.waitUntil(
+
         caches.open(CACHE_NAME).then(cache => {
-            return cache.addAll(DATEIEN);
+
+            return cache.addAll(APP_DATEIEN);
+
         })
+
     );
 
     self.skipWaiting();
 });
 
-// Alte Cache-Versionen entfernen
+// =====================================
+// AKTIVIERUNG
+// =====================================
+
 self.addEventListener("activate", event => {
 
     event.waitUntil(
+
         caches.keys().then(namen => {
 
             return Promise.all(
-                namen
-                    .filter(name => name !== CACHE_NAME)
-                    .map(name => caches.delete(name))
-            );
-        })
-    );
 
-    self.clients.claim();
+                namen
+                    .filter(name =>
+                        name.startsWith("kaffeezaehler-") &&
+                        name !== CACHE_NAME
+                    )
+                    .map(name => caches.delete(name))
+
+            );
+
+        }).then(() => self.clients.claim())
+
+    );
 });
 
-// Offline gespeicherte Dateien verwenden
+// =====================================
+// OFFLINE-BETRIEB
+// =====================================
+
 self.addEventListener("fetch", event => {
 
     if (event.request.method !== "GET") {
@@ -52,15 +70,35 @@ self.addEventListener("fetch", event => {
 
     const url = new URL(event.request.url);
 
-    // Nur Dateien der eigenen Anwendung behandeln
     if (url.origin !== self.location.origin) {
         return;
     }
 
     event.respondWith(
+
         caches.match(event.request).then(antwort => {
 
-            return antwort || fetch(event.request);
+            if (antwort) {
+                return antwort;
+            }
+
+            return fetch(event.request).then(netAntwort => {
+
+                if (!netAntwort || !netAntwort.ok) {
+                    return netAntwort;
+                }
+
+                const kopie = netAntwort.clone();
+
+                caches.open(CACHE_NAME).then(cache => {
+                    cache.put(event.request, kopie);
+                });
+
+                return netAntwort;
+
+            });
+
         })
+
     );
 });
